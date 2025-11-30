@@ -7,38 +7,42 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/items")
 @RequiredArgsConstructor
 public class ItemController {
+
     private final ItemService service;
 
     @GetMapping
-    public List<ItemDto> getAll() {
-        return service.getAll();
+    public ResponseEntity<List<ItemDto>> getAll() {
+        List<ItemDto> list = service.getAll();
+        return list.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(list);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ItemDto> getById(@PathVariable Long id) {
-        ItemDto dto = service.getById(id);
-        return dto != null ? ResponseEntity.ok(dto) : ResponseEntity.notFound().build();
+    public ResponseEntity<ItemDto> get(@PathVariable Long id) {
+        return ResponseEntity.of(Optional.ofNullable(service.getById(id)));
     }
 
     @PostMapping
-    public ItemDto create(@RequestBody ItemDto dto) {
-        return service.create(dto);
+    public ResponseEntity<ItemDto> create(@RequestBody ItemDto dto) {
+        ItemDto created = service.create(dto);
+        return ResponseEntity.status(201).body(created);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ItemDto> update(@PathVariable Long id, @RequestBody ItemDto dto) {
-        ItemDto updated = service.update(id, dto);
-        return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
+        return ResponseEntity.of(Optional.ofNullable(service.update(id, dto)));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        boolean ok = service.delete(id);
-        return ok ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
+
+

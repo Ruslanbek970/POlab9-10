@@ -10,6 +10,5 @@ public class ItemDto {
     private String name;
     private Integer price;
     private Integer quantity;
-    private Long manufacturerId;
-    private String manufacturerName;
+    private Long  manufacturer;
 }

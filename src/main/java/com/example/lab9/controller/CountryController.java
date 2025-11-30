@@ -7,38 +7,40 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/countries")
 @RequiredArgsConstructor
 public class CountryController {
+
     private final CountryService service;
 
     @GetMapping
-    public List<CountryDto> getAll() {
-        return service.getAll();
+    public ResponseEntity<List<CountryDto>> getAll() {
+        List<CountryDto> list = service.getAll();
+        return list.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(list);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CountryDto> getById(@PathVariable Long id) {
-        CountryDto dto = service.getById(id);
-        return dto != null ? ResponseEntity.ok(dto) : ResponseEntity.notFound().build();
+    public ResponseEntity<CountryDto> get(@PathVariable Long id) {
+        return ResponseEntity.of(Optional.ofNullable(service.getById(id)));
     }
 
     @PostMapping
-    public CountryDto create(@RequestBody CountryDto dto) {
-        return service.create(dto);
+    public ResponseEntity<CountryDto> create(@RequestBody CountryDto dto) {
+        CountryDto created = service.create(dto);
+        return ResponseEntity.status(201).body(created);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<CountryDto> update(@PathVariable Long id, @RequestBody CountryDto dto) {
-        CountryDto updated = service.update(id, dto);
-        return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
+        return ResponseEntity.of(Optional.ofNullable(service.update(id, dto)));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        boolean ok = service.delete(id);
-        return ok ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+        service.delete(id); // пусть сервис сам кидает исключение или ничего не делает
+        return ResponseEntity.noContent().build();
     }
 }

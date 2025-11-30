@@ -1,24 +1,21 @@
 package com.example.lab9.mapper;
 
 import com.example.lab9.dto.ItemDto;
-import com.example.lab9.model.Country;
 import com.example.lab9.model.Item;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface ItemMapper {
 
-    @Mapping(source = "manufacturer.id", target = "manufacturerId")
-    @Mapping(source = "manufacturer.name", target = "manufacturerName")
+    @Mapping(source = "manufacturer.id", target = "manufacturer")
     ItemDto toDto(Item item);
 
-    @Mapping(target = "manufacturer", expression = "java(mapIdToCountry(dto.getManufacturerId()))")
+    @Mapping(source = "manufacturer", target = "manufacturer.id")
     Item toEntity(ItemDto dto);
 
-    default Country mapIdToCountry(Long id) {
-        if (id == null) return null;
-        Country c = new Country();
-        c.setId(id);
-        return c;
-    }
+    List<ItemDto> toDtoList(List<Item> items);
+
 }

@@ -1,5 +1,4 @@
 package com.example.lab9.dto;
-
 import lombok.*;
 
 @Data
